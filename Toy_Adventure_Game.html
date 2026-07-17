@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasan & Omar's Toy Adventure</title>
+  <!-- Google Fonts for friendly rounded visuals -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Quicksand', ui-sans-serif, system-ui, sans-serif;
+      --font-display: 'Fredoka', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      
+      --color-primary: #3b82f6;
+      --color-secondary: #10b981;
+      --color-accent: #f59e0b;
+      --color-rose: #f43f5e;
+      --color-indigo: #6366f1;
+      --color-bg: #f8fafc;
+      --color-dark: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: #f1f5f9;
+      color: var(--color-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Helper Styles for Cartoon Layouts */
+    .cartoon-border {
+      border: 3px solid var(--color-dark);
+    }
+    .cartoon-border-sm {
+      border: 2px solid var(--color-dark);
+    }
+
+    .cartoon-shadow {
+      box-shadow: 4px 4px 0px 0px var(--color-dark);
+    }
+    .cartoon-shadow-sm {
+      box-shadow: 2px 2px 0px 0px var(--color-dark);
+    }
+    .cartoon-shadow-lg {
+      box-shadow: 8px 8px 0px 0px var(--color-dark);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.5rem;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.1rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px 0px var(--color-dark) !important;
+    }
+
+    .btn-blue {
+      background-color: #3b82f6;
+      color: white;
+    }
+    .btn-green {
+      background-color: #10b981;
+      color: white;
+    }
+    .btn-yellow {
+      background-color: #f59e0b;
+      color: var(--color-dark);
+    }
+    .btn-rose {
+      background-color: #f43f5e;
+      color: white;
+    }
+
+    /* Bobbing / Wiggling characters */
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-bob {
+      animation: bob 3s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .animate-wiggle {
+      animation: wiggle 2s ease-in-out infinite;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+    }
+
+    .card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Screen management */
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Number line styling */
+    .nl-container {
+      position: relative;
+      background: #f8fafc;
+      padding: 2.5rem 1rem 1.5rem 1rem;
+      border-radius: 1rem;
+      margin: 2rem 0;
+      overflow-x: auto;
+    }
+
+    .nl-line {
+      height: 4px;
+      background: var(--color-dark);
+      position: relative;
+      margin: 2rem 0;
+      min-width: 600px;
+    }
+
+    .nl-tick {
+      position: absolute;
+      width: 3px;
+      height: 12px;
+      background: var(--color-dark);
+      top: -4px;
+      transform: translateX(-50%);
+    }
+
+    .nl-label {
+      position: absolute;
+      top: 14px;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .nl-marker {
+      position: absolute;
+      top: -36px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 10;
+    }
+
+    .nl-arrow-path {
+      position: absolute;
+      height: 60px;
+      top: -45px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Dialogue Bubbles */
+    .dialogue-box {
+      background: #fdfefe;
+      padding: 1.25rem 1.5rem;
+      border-radius: 1.25rem;
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .character-portrait {
+      width: 90px;
+      height: 90px;
+    }
+
+    /* Sound/Voice indicators */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Certificate Layout */
+    .certificate-frame {
+      border: 8px double var(--color-dark);
+      background: #fffdf5;
+      padding: 3rem 2rem;
+      border-radius: 1.5rem;
+      position: relative;
+      text-align: center;
+    }
+
+    /* Confetti Canvas */
+    #confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti"></canvas>
+
+  <div class="container">
+    <!-- TOP STATUS BAR -->
+    <header>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <span style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 700;">🧸 Hasan & Omar's Adventure</span>
+      </div>
+      
+      <div style="display: flex; gap: 0.75rem;">
+        <button id="toggle-sfx" class="cartoon-border-sm cartoon-shadow-sm" style="background: white; border-radius: 50%; width: 44px; height: 44px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">🔊</button>
+        <button id="toggle-narration" class="cartoon-border-sm cartoon-shadow-sm" style="background: white; border-radius: 50%; width: 44px; height: 44px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">🗣️</button>
+        <div class="cartoon-border-sm cartoon-shadow-sm" style="background: #fef08a; padding: 0.3rem 0.8rem; border-radius: 9999px; font-weight: bold; display: flex; align-items: center; gap: 0.3rem;">
+          ⭐ <span id="header-stars">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- PROGRESS BAR -->
+    <div id="progress-container" style="background: #e2e8f0; height: 16px; border-radius: 9999px; margin-bottom: 1.5rem; position: relative; overflow: hidden; display: none;" class="cartoon-border-sm">
+      <div id="progress-bar" style="background: var(--color-secondary); width: 0%; height: 100%; transition: width 0.3s ease;"></div>
+    </div>
+
+    <!-- MAIN SCREENS CONTAINER -->
+
+    <!-- SCREEN 1: WELCOME -->
+    <div id="screen-welcome" class="screen active">
+      <div class="card cartoon-border cartoon-shadow" style="text-align: center; margin-top: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.2rem; color: #1e3a8a; margin-bottom: 1rem;">Hasan & Omar's Toy Adventure!</h1>
+        <p style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem;">
+          Hello, little mathematician! Join brothers <strong>Hasan</strong> and <strong>Omar</strong> in their colourful toy room to explore the magical world of <strong>negative numbers</strong>!
+        </p>
+        
+        <!-- Animated visual representing the toy room -->
+        <div style="display: flex; justify-content: center; gap: 2rem; margin: 2rem 0;" class="animate-bob">
+          <div style="background: #cfe2ff; padding: 1rem; border-radius: 1rem;" class="cartoon-border-sm cartoon-shadow-sm">
+            <span style="font-size: 2.5rem;">🚗</span>
+            <div style="font-weight: bold; font-family: var(--font-display); margin-top: 0.3rem;">Hasan's Cars</div>
+          </div>
+          <div style="background: #d1e7dd; padding: 1rem; border-radius: 1rem;" class="cartoon-border-sm cartoon-shadow-sm">
+            <span style="font-size: 2.5rem;">🧱</span>
+            <div style="font-weight: bold; font-family: var(--font-display); margin-top: 0.3rem;">Omar's LEGO</div>
+          </div>
+        </div>
+
+        <div style="max-width: 400px; margin: 0 auto 1.5rem auto;">
+          <label style="display: block; font-weight: bold; margin-bottom: 0.5rem; text-align: left;" for="kid-name-input">Type your name to begin:</label>
+          <input type="text" id="kid-name-input" value="Negative Number Explorer" class="cartoon-border cartoon-shadow-sm" style="width: 100%; padding: 0.8rem 1.2rem; font-size: 1.2rem; border-radius: 1rem; text-align: center; font-family: var(--font-sans); outline: none;">
+        </div>
+
+        <button id="btn-start-game" class="btn btn-yellow cartoon-border cartoon-shadow" style="padding: 1rem 2.5rem; font-size: 1.3rem;">Let's Play! 🚀</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: STORY DIALOGUE -->
+    <div id="screen-story" class="screen">
+      <div class="card cartoon-border cartoon-shadow" style="background: #eff6ff;">
+        <h2 id="story-header" style="font-family: var(--font-display); color: #1d4ed8; margin-bottom: 1rem;">The Toys</h2>
+        <p id="story-narrative" style="font-style: italic; font-size: 1.05rem; margin-bottom: 1.5rem; line-height: 1.5; color: #475569; border-left: 4px solid var(--color-primary); padding-left: 1rem;"></p>
+
+        <!-- Characters and Speech Bubble -->
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          
+          <!-- Dialogue speech box -->
+          <div id="story-bubble-container" class="dialogue-box cartoon-border cartoon-shadow-sm">
+            <div id="story-character-name" style="font-family: var(--font-display); font-weight: bold; font-size: 1.15rem; color: #1e3a8a; margin-bottom: 0.3rem;">Character</div>
+            <p id="story-character-speech" style="font-size: 1.2rem; line-height: 1.6;"></p>
+          </div>
+
+          <!-- Portraits of Hasan and Omar -->
+          <div style="display: flex; justify-content: space-around; padding-top: 1rem; border-top: 2px dashed #cbd5e1;">
+            
+            <div id="portrait-hasan" class="animate-bob" style="text-align: center; transition: opacity 0.3s;">
+              <!-- Hasan SVG Portrait -->
+              <svg class="character-portrait" viewBox="0 0 100 100">
+                <circle cx="50" cy="40" r="30" fill="#fbcfe8" stroke="#1e293b" stroke-width="3"/>
+                <!-- Hair -->
+                <path d="M20 30 Q50 10 80 30 Q70 15 50 15 Q30 15 20 30 Z" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+                <!-- Eyes -->
+                <circle cx="42" cy="35" r="4" fill="#1e293b"/>
+                <circle cx="58" cy="35" r="4" fill="#1e293b"/>
+                <!-- Smiley -->
+                <path id="hasan-mouth" d="M42 50 Q50 58 58 50" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                <!-- Green Shirt -->
+                <path d="M25 70 L75 70 L85 100 L15 100 Z" fill="#10b981" stroke="#1e293b" stroke-width="3"/>
+              </svg>
+              <div style="font-family: var(--font-display); font-weight: bold; margin-top: 0.3rem;">Hasan</div>
+              <span id="hasan-mood-badge" class="cartoon-border-sm" style="font-size: 0.75rem; background: white; padding: 0.1rem 0.4rem; border-radius: 9999px;">Happy</span>
+            </div>
+
+            <div id="portrait-omar" class="animate-wiggle" style="text-align: center; transition: opacity 0.3s;">
+              <!-- Omar SVG Portrait -->
+              <svg class="character-portrait" viewBox="0 0 100 100">
+                <circle cx="50" cy="40" r="30" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                <!-- Cap -->
+                <path d="M20 32 Q50 5 80 32" fill="#ef4444" stroke="#1e293b" stroke-width="3"/>
+                <path d="M15 32 L85 32" stroke="#1e293b" stroke-width="3"/>
+                <!-- Eyes -->
+                <circle cx="42" cy="38" r="4" fill="#1e293b"/>
+                <circle cx="58" cy="38" r="4" fill="#1e293b"/>
+                <!-- Smiley -->
+                <path id="omar-mouth" d="M42 52 Q50 60 58 52" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                <!-- Yellow Shirt -->
+                <path d="M25 70 L75 70 L85 100 L15 100 Z" fill="#f59e0b" stroke="#1e293b" stroke-width="3"/>
+              </svg>
+              <div style="font-family: var(--font-display); font-weight: bold; margin-top: 0.3rem;">Omar</div>
+              <span id="omar-mood-badge" class="cartoon-border-sm" style="font-size: 0.75rem; background: white; padding: 0.1rem 0.4rem; border-radius: 9999px;">Playful</span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
+          <button id="btn-story-prev" class="btn btn-blue cartoon-border cartoon-shadow-sm" style="padding: 0.6rem 1.2rem;">◀ Back</button>
+          <button id="btn-story-speak" class="btn btn-rose cartoon-border cartoon-shadow-sm" style="padding: 0.6rem 1.2rem; display: flex; align-items: center; gap: 0.3rem;">🗣️ Speak</button>
+          <button id="btn-story-next" class="btn btn-green cartoon-border cartoon-shadow-sm" style="padding: 0.6rem 1.5rem;">Next ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: ACTIVE PLAYING LEVEL -->
+    <div id="screen-playing" class="screen">
+      <!-- Toy Counter visuals at top of level -->
+      <div id="toy-rack" class="cartoon-border cartoon-shadow" style="background: #fff; padding: 1rem; border-radius: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span id="toy-rack-icon" style="font-size: 2.5rem;">🚗</span>
+          <div>
+            <h4 style="font-family: var(--font-display); font-size: 1.1rem;" id="toy-rack-title">Playroom Status</h4>
+            <p style="font-size: 0.9rem; color: #64748b;" id="toy-rack-desc">Hasan & Omar's items</p>
+          </div>
+        </div>
+        <div id="toy-container-visual" style="display: flex; gap: 0.3rem; flex-wrap: wrap;"></div>
+      </div>
+
+      <!-- Question Box -->
+      <div class="card cartoon-border cartoon-shadow" style="padding: 1.5rem; margin-bottom: 1rem; border-color: #3b82f6;">
+        <span style="font-size: 0.85rem; font-weight: bold; background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 9999px; font-family: var(--font-display);" id="level-badge">LEVEL 1</span>
+        <h3 id="task-question" style="font-family: var(--font-sans); font-weight: 700; font-size: 1.25rem; color: #0f172a; margin-top: 0.5rem; line-height: 1.5;"></h3>
+      </div>
+
+      <!-- Number Line Widget (Always present in levels) -->
+      <div class="cartoon-border cartoon-shadow" class="nl-container" style="background: white; border-radius: 1.5rem; padding: 3rem 1.5rem 1.5rem 1.5rem; position: relative;">
+        <!-- Floating tooltip instructions -->
+        <div id="nl-help-text" style="position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font-size: 0.85rem; font-weight: bold; color: #64748b; text-align: center; width: 90%;">Our Giant Number Line tape measure!</div>
+        
+        <div class="nl-line" id="nl-line-element">
+          <!-- Ticks generated dynamically via JS -->
+          <div id="ticks-anchor"></div>
+          
+          <!-- Animated Marker -->
+          <div id="nl-truck" class="nl-marker">
+            <div style="text-align: center; position: relative;">
+              <span id="truck-graphic" style="font-size: 2rem; display: block; filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.3));" class="animate-bob">🚛</span>
+              <div id="marker-val-tag" style="background: #1e293b; color: white; border-radius: 0.25rem; font-size: 0.75rem; font-family: var(--font-mono); font-weight: bold; padding: 0.1rem 0.3rem; margin-top: -3px; display: inline-block;">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Options / Action Board -->
+      <div id="quiz-options-grid" style="display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-bottom: 1.5rem;">
+        <!-- buttons generated dynamically -->
+      </div>
+
+      <!-- Dialogue/Help feedback panel -->
+      <div id="feedback-panel" class="cartoon-border cartoon-shadow-sm" style="background: #fffbeb; padding: 1.25rem; border-radius: 1rem; border-color: #f59e0b; display: none; margin-bottom: 1.5rem;">
+        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+          <span style="font-size: 2rem;">💡</span>
+          <div>
+            <h4 style="font-family: var(--font-display); font-weight: bold; color: #b45309;" id="feedback-title">Let's try together!</h4>
+            <p style="font-size: 1rem; line-height: 1.5;" id="feedback-text"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation for Play -->
+      <div style="display: flex; justify-content: flex-end;">
+        <button id="btn-next-task" class="btn btn-green cartoon-border cartoon-shadow-sm" style="padding: 0.8rem 2rem; font-size: 1.15rem; display: none;">Next Challenge! ▶</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: LEVEL COMPLETE SUCCESS -->
+    <div id="screen-level-complete" class="screen">
+      <div class="card cartoon-border cartoon-shadow" style="text-align: center; background: #ecfdf5;">
+        <span style="font-size: 4rem;">🎉</span>
+        <h2 style="font-family: var(--font-display); color: #065f46; font-size: 2.2rem; margin-top: 0.5rem; margin-bottom: 0.5rem;" id="completion-title">Level Completed!</h2>
+        <p style="font-size: 1.15rem; color: #047857; margin-bottom: 2rem;" id="completion-subtitle">You did an amazing job sorting out toys!</p>
+
+        <!-- Unlocked Trophy Display -->
+        <div class="cartoon-border cartoon-shadow-sm" style="background: white; border-radius: 1.5rem; padding: 1.5rem; max-width: 400px; margin: 0 auto 2rem auto; text-align: center;">
+          <div style="font-size: 3.5rem; margin-bottom: 0.5rem;" id="unlocked-trophy-icon">🚗</div>
+          <span style="font-size: 0.8rem; font-weight: bold; background: #fef08a; padding: 0.2rem 0.6rem; border-radius: 9999px; font-family: var(--font-display); text-transform: uppercase;">NEW TROPHY UNLOCKED!</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.4rem; color: #1e3a8a; margin-top: 0.5rem;" id="unlocked-trophy-name">Trophy Name</h3>
+          <p style="font-size: 0.95rem; color: #64748b; margin-top: 0.2rem;" id="unlocked-trophy-desc">Trophy Description</p>
+        </div>
+
+        <button id="btn-continue-to-next" class="btn btn-yellow cartoon-border cartoon-shadow" style="padding: 1rem 2.5rem; font-size: 1.25rem;">Carry On Playing! 🚀</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: FINAL VICTORY CERTIFICATE -->
+    <div id="screen-victory" class="screen">
+      <div class="certificate-frame cartoon-shadow-lg" id="certificate-print-area">
+        <div style="position: absolute; top: 1rem; left: 1rem; font-size: 2rem;">🏆</div>
+        <div style="position: absolute; top: 1rem; right: 1rem; font-size: 2rem;">🎖️</div>
+        
+        <h2 style="font-family: var(--font-display); font-size: 2.5rem; color: #b45309; margin-bottom: 0.2rem;">NEGATIVE NUMBER EXPLORER</h2>
+        <p style="font-weight: bold; color: #64748b; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 0.1em; margin-bottom: 1.5rem;">Educational Game Certificate of Achievement</p>
+        
+        <p style="font-size: 1.15rem; font-style: italic; margin-bottom: 1rem;">This certifies that the legendary adventurer</p>
+        <h1 id="cert-child-name" style="font-family: var(--font-display); font-size: 3rem; color: #1e3a8a; text-decoration: underline; margin-bottom: 1rem; text-shadow: 2px 2px 0px rgba(0,0,0,0.1);">Negative Number Explorer</h1>
+        
+        <p style="font-size: 1.15rem; line-height: 1.6; max-width: 600px; margin: 0 auto 1.5rem auto;">
+          has successfully completed all <strong>6 levels</strong> of <strong>Hasan & Omar's Toy Adventure</strong>! They mastered positive and negative numbers, traversed the giant number line, added debts, cleared balances, and bravely crossed the <strong>ZERO</strong> line!
+        </p>
+
+        <!-- Stats grid inside certificate -->
+        <div style="display: flex; justify-content: center; gap: 2rem; margin: 2rem 0;">
+          <div style="text-align: center;">
+            <div style="font-size: 2rem;">⭐</div>
+            <div style="font-family: var(--font-display); font-weight: bold; font-size: 1.5rem;" id="cert-stars">12</div>
+            <div style="font-size: 0.8rem; color: #64748b;">Stars Collected</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 2rem;">👑</div>
+            <div style="font-family: var(--font-display); font-weight: bold; font-size: 1.5rem;">6 / 6</div>
+            <div style="font-size: 0.8rem; color: #64748b;">Levels Beaten</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 2rem;">🎁</div>
+            <div style="font-family: var(--font-display); font-weight: bold; font-size: 1.5rem;" id="cert-trophies">6</div>
+            <div style="font-size: 0.8rem; color: #64748b;">Trophies Unlocked</div>
+          </div>
+        </div>
+
+        <p style="font-family: var(--font-display); font-weight: bold; color: #047857; font-size: 1.3rem;">🎉 YOU ARE A MATH HERO! 🎉</p>
+        
+        <!-- Stamp signature graphic -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 3rem; padding: 0 2rem;">
+          <div style="text-align: left; font-family: var(--font-display);">
+            <div style="height: 1.5rem; font-style: italic; color: #1e3a8a; font-weight: bold;">Hasan & Omar</div>
+            <div style="border-top: 2px solid var(--color-dark); width: 150px; font-size: 0.8rem; color: #64748b;">Adventure Partners</div>
+          </div>
+          <div style="width: 80px; height: 80px; background: #fee2e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: bold; color: #dc2626; border: 3px dashed #dc2626; transform: rotate(-10deg);">
+            APPROVED
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <button id="btn-print-certificate" class="btn btn-blue cartoon-border cartoon-shadow" style="padding: 0.8rem 2rem;">Print My Certificate 🖨️</button>
+        <button id="btn-restart-adventure" class="btn btn-rose cartoon-border cartoon-shadow" style="padding: 0.8rem 2rem;">Play Again! 🔄</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCRIPT ENGINE -->
+  <script>
+    // Game Levels Database
+    const levels = [
+      {
+        id: 1,
+        title: "Level 1: What are Positive Numbers?",
+        shortDescription: "Count toys we have!",
+        objective: "Understand that positive numbers represent things we actually have.",
+        storyTitle: "Hasan's Toy Fleet",
+        storyIntro: "Welcome to Hasan and Omar's toy room! Today, Hasan is counting his beautiful red toy cars. Let's see how many he has!",
+        trophyName: "Positive Pioneer",
+        trophyDescription: "Mastered counting things we own!",
+        trophyIcon: "🚗",
+        dialogues: [
+          { character: "Hasan", text: "Hi there! I'm Hasan. Welcome to our toy room! Look at all my cool toy cars! I love keeping them clean and shiny.", mood: "happy" },
+          { character: "Omar", text: "And I'm Omar, Hasan's brother! I love marbles and LEGO! Today we are sorting out our toys.", mood: "excited" },
+          { character: "Hasan", text: "Let's start by counting things we have. When you have actual toys, they are represented by POSITIVE numbers! Let's count them together!", mood: "explaining" }
+        ],
+        tasks: [
+          {
+            id: "l1_t1",
+            question: "Hasan has 3 toy cars. Omar has 2 toy cars. How many toy cars do they have in total?",
+            type: "multiple-choice",
+            options: ["1 toy car", "5 toy cars", "32 toy cars"],
+            correctAnswer: "5 toy cars",
+            explanation: "Yes! 3 + 2 = 5 toy cars. Since they actually have these cars, this is a POSITIVE 5! We start at 0 and jump 5 steps right.",
+            toyCountType: "cars",
+            toyCountInitial: 3,
+            toyCountChange: 2,
+            numberLineStart: 0,
+            numberLineSteps: [5],
+            numberLineTarget: 5
+          },
+          {
+            id: "l1_t2",
+            question: "If you have 4 shining green marbles, which direction do you move from 0 on the number line?",
+            type: "multiple-choice",
+            options: ["Move Left (minus direction)", "Move Right (plus direction)"],
+            correctAnswer: "Move Right (plus direction)",
+            explanation: "Super! Positive numbers always live to the RIGHT of zero. Having 4 marbles means you jump 4 steps right!",
+            toyCountType: "marbles",
+            toyCountInitial: 0,
+            toyCountChange: 4,
+            numberLineStart: 0,
+            numberLineSteps: [4],
+            numberLineTarget: 4
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Level 2: What are Negative Numbers?",
+        shortDescription: "The magic of borrowing!",
+        objective: "Learn that negative numbers represent owing or borrowing.",
+        storyTitle: "Omar's LEGO Crisis",
+        storyIntro: "Omar is trying to build a giant LEGO spaceship, but he has run out of bricks! He needs to borrow some from Hasan.",
+        trophyName: "Negative Navigator",
+        trophyDescription: "Learned what it means to owe or borrow!",
+        trophyIcon: "🧱",
+        dialogues: [
+          { character: "Omar", text: "Oh no! My spaceship is missing some crucial bricks. I don't have enough! What should I do?", mood: "sad" },
+          { character: "Hasan", text: "Don't worry, Omar! You can borrow some LEGO bricks from my stash. I have plenty!", mood: "happy" },
+          { character: "Omar", text: "Thanks, Hasan! If I borrow bricks from you, it means I owe them to you. In math, we use NEGATIVE numbers to show things we owe!", mood: "explaining" }
+        ],
+        tasks: [
+          {
+            id: "l2_t1",
+            question: "Omar borrows 3 LEGO bricks from Hasan. Since he owes these bricks back, how do we write this amount?",
+            type: "multiple-choice",
+            options: ["+3 LEGO bricks", "-3 LEGO bricks (Negative 3)", "0 LEGO bricks"],
+            correctAnswer: "-3 LEGO bricks (Negative 3)",
+            explanation: "Excellent! Since Omar owes 3 bricks, he has a NEGATIVE amount of bricks: -3. He will need to return them later!",
+            toyCountType: "lego",
+            toyCountInitial: 0,
+            toyCountChange: -3,
+            numberLineStart: 0,
+            numberLineSteps: [-3],
+            numberLineTarget: -3
+          },
+          {
+            id: "l2_t2",
+            question: "Where do negative numbers like -3 live on our friendly number line?",
+            type: "multiple-choice",
+            options: ["To the Left of 0", "To the Right of 0", "Directly on 0"],
+            correctAnswer: "To the Left of 0",
+            explanation: "Fantastic! Negative numbers represent owing, so they live to the LEFT of zero. The minus sign (-) points left!",
+            toyCountType: "lego",
+            toyCountInitial: 0,
+            toyCountChange: -3,
+            numberLineStart: 0,
+            numberLineSteps: [-3],
+            numberLineTarget: -3
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "Level 3: Move on the Number Line",
+        shortDescription: "Drive the toy truck!",
+        objective: "Master moving left for subtraction/negatives and right for addition/positives.",
+        storyTitle: "The Giant Playroom Ruler",
+        storyIntro: "Hasan and Omar have rolled out a giant, colourful tape measure on the floor. Let's drive our toy truck on it!",
+        trophyName: "Number Line Knight",
+        trophyDescription: "Mastered driving left and right on the line!",
+        trophyIcon: "🚛",
+        dialogues: [
+          { character: "Hasan", text: "Check this out! We placed a toy truck right on ZERO. Let's drive it around!", mood: "excited" },
+          { character: "Omar", text: "Yes! Whenever we ADD or get MORE toys, the truck drives to the RIGHT. When we BORROW or LOSE toys, it drives to the LEFT!", mood: "explaining" }
+        ],
+        tasks: [
+          {
+            id: "l3_t1",
+            question: "Our toy truck starts at 0. It drives 4 steps to the RIGHT (+4). Where does it land?",
+            type: "interactive-number-line",
+            options: ["-4", "0", "+4"],
+            correctAnswer: "+4",
+            explanation: "Awesome driving! Moving right means adding positive steps. 0 + 4 = 4. Let's see the truck rumble right!",
+            toyCountType: "cars",
+            toyCountInitial: 0,
+            toyCountChange: 4,
+            numberLineStart: 0,
+            numberLineSteps: [4],
+            numberLineTarget: 4
+          },
+          {
+            id: "l3_t2",
+            question: "Now, start at 0. The toy truck drives 3 steps to the LEFT (-3). Where does it land?",
+            type: "interactive-number-line",
+            options: ["-3", "0", "+3"],
+            correctAnswer: "-3",
+            explanation: "Wow, you did it! Moving left means jumping into negatives. 0 + (-3) = -3.",
+            toyCountType: "cars",
+            toyCountInitial: 0,
+            toyCountChange: -3,
+            numberLineStart: 0,
+            numberLineSteps: [-3],
+            numberLineTarget: -3
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "Level 4: Negative + Negative",
+        shortDescription: "Adding up what we owe!",
+        objective: "Learn that -2 + (-3) = -5.",
+        storyTitle: "Omar's Car Debt",
+        storyIntro: "Omar borrowed some toy cars from Hasan. Let's look at what happens when he borrows even more!",
+        trophyName: "Debt Deleter",
+        trophyDescription: "Solved Negative + Negative: -2 + (-3) = -5!",
+        trophyIcon: "🏎️",
+        dialogues: [
+          { character: "Omar", text: "Yesterday, I borrowed 2 toy cars from Hasan (-2). But today, I need 3 more cars for my track!", mood: "thinking" },
+          { character: "Hasan", text: "Sure, Omar! Here are 3 more cars. But remember, you now owe me even more!", mood: "happy" },
+          { character: "Omar", text: "Let's think. If I owe 2, and then I borrow 3 more, do I owe MORE or LESS in total?", mood: "puzzled" }
+        ],
+        tasks: [
+          {
+            id: "l4_t1",
+            question: "Omar owed 2 cars (-2) and borrows 3 more cars (-3). Does he owe more or less now?",
+            type: "multiple-choice",
+            options: ["He owes LESS (only owes 1 car)", "He owes MORE (now owes 5 cars)", "He owes nothing (0)"],
+            correctAnswer: "He owes MORE (now owes 5 cars)",
+            explanation: "Correct! When you borrow more, your debt grows. You owe more! So Omar owes 5 cars in total, which is -5.",
+            toyCountType: "cars",
+            toyCountInitial: -2,
+            toyCountChange: -3,
+            numberLineStart: 0,
+            numberLineSteps: [-2, -3],
+            numberLineTarget: -5
+          },
+          {
+            id: "l4_t2",
+            question: "What is the mathematical equation for Omar's car borrowing? (Start at -2, then add a debt of 3)",
+            type: "multiple-choice",
+            options: ["-2 + (-3) = -5", "-2 + 3 = 1", "2 + 3 = 5"],
+            correctAnswer: "-2 + (-3) = -5",
+            explanation: "Brilliant! We start at -2 on the number line. Adding -3 means moving 3 more steps to the LEFT, landing on -5. So, -2 + (-3) = -5!",
+            toyCountType: "cars",
+            toyCountInitial: -2,
+            toyCountChange: -3,
+            numberLineStart: 0,
+            numberLineSteps: [-2, -3],
+            numberLineTarget: -5
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: "Level 5: Negative + Positive",
+        shortDescription: "Paying back our debts!",
+        objective: "Learn -5 + 2 = -3 and -3 + 5 = 2 (crossing zero!).",
+        storyTitle: "The Marble Settlement",
+        storyIntro: "Omar owes Hasan 5 shiny marbles. But Omar just found some marbles in his playroom! Let's see how he can pay Hasan back.",
+        trophyName: "Zero Crosser",
+        trophyDescription: "Crossed zero with -5 + 2 = -3 and -3 + 5 = 2!",
+        trophyIcon: "🔮",
+        dialogues: [
+          { character: "Omar", text: "I owe Hasan 5 marbles (-5). But look! I found 2 marbles under the sofa! I will give them to Hasan.", mood: "excited" },
+          { character: "Hasan", text: "Thank you, Omar! Since you gave me 2 marbles, you owe me less now. Let's see how much you still owe.", mood: "happy" }
+        ],
+        tasks: [
+          {
+            id: "l5_t1",
+            question: "Omar owed 5 marbles (-5) and pays back 2 marbles (+2). How many marbles does he still owe Hasan?",
+            type: "interactive-number-line",
+            options: ["He owes 7 marbles (-7)", "He owes 3 marbles (-3)", "He owes nothing (0)"],
+            correctAnswer: "He owes 3 marbles (-3)",
+            explanation: "That's it! Omar owed 5, returned 2, so now he only owes 3 marbles. -5 + 2 = -3! We start at -5 and move 2 steps to the RIGHT.",
+            toyCountType: "marbles",
+            toyCountInitial: -5,
+            toyCountChange: 2,
+            numberLineStart: -5,
+            numberLineSteps: [2],
+            numberLineTarget: -3
+          },
+          {
+            id: "l5_t2",
+            question: "Omar still owes 3 marbles (-3). His mom gives him a pack of 5 marbles (+5). He pays off his remaining debt of 3 marbles. How many marbles does he have left? (Cross the Zero!)",
+            type: "interactive-number-line",
+            options: ["He owes 2 marbles (-2)", "He has 2 marbles left (+2)", "He has 8 marbles (+8)"],
+            correctAnswer: "He has 2 marbles left (+2)",
+            explanation: "Incredible! -3 + 5 = 2. He cleared his debt of 3, crossed zero, and now has 2 positive marbles of his own! We start at -3 and move 5 steps to the RIGHT, crossing 0!",
+            toyCountType: "marbles",
+            toyCountInitial: -3,
+            toyCountChange: 5,
+            numberLineStart: -3,
+            numberLineSteps: [5],
+            numberLineTarget: 2
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: "Level 6: Positive + Negative",
+        shortDescription: "What happens when we borrow from what we have?",
+        objective: "Learn 3 + (-6) = -3.",
+        storyTitle: "The Hero Card Trade",
+        storyIntro: "Hasan has 3 amazing football cards (+3). But he needs 6 cards in total to challenge Omar. He decides to borrow the extra cards from Omar.",
+        trophyName: "Arithmetic Hero",
+        trophyDescription: "Mastered Positive + Negative: 3 + (-6) = -3!",
+        trophyIcon: "🏆",
+        dialogues: [
+          { character: "Hasan", text: "I have 3 cards (+3). But the duel requires 6 cards! Omar, can you lend me 6 cards?", mood: "thinking" },
+          { character: "Omar", text: "Of course! I will lend you 6 cards. That represents a debt of -6.", mood: "happy" }
+        ],
+        tasks: [
+          {
+            id: "l6_t1",
+            question: "Hasan has 3 cards (+3) and borrows 6 cards (-6). What is his card balance now?",
+            type: "interactive-number-line",
+            options: ["He has 9 cards (+9)", "He owes 3 cards (-3)", "He owes 9 cards (-9)"],
+            correctAnswer: "He owes 3 cards (-3)",
+            explanation: "Brilliant job! 3 + (-6) = -3. His 3 positive cards cancel out 3 of his debt, but he still owes 3 cards in the end. We start at +3 and move 6 steps to the LEFT, landing on -3!",
+            toyCountType: "cards",
+            toyCountInitial: 3,
+            toyCountChange: -6,
+            numberLineStart: 3,
+            numberLineSteps: [-6],
+            numberLineTarget: -3
+          }
+        ]
+      }
+    ];
+
+    // GAME STATE VARIABLES
+    let state = {
+      playerName: "Negative Number Explorer",
+      currentLevelIndex: 0,
+      currentTaskIndex: 0,
+      stars: 0,
+      trophies: [],
+      completedLevels: [],
+      dialogueIndex: 0,
+      gameState: 'welcome', // welcome, story, playing, level-complete, victory-certificate
+      audioEnabled: true,
+      voiceEnabled: true,
+      animatedMarkerPosition: 0,
+      isAnimating: false
+    };
+
+    // AUDIO CONTEXT SOUND GENERATOR
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!state.audioEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.exponentialRampToValueAtTime(150, now + 0.08);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start();
+          osc.stop(now + 0.08);
+        } else if (type === 'tick') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(450, now);
+          osc.frequency.exponentialRampToValueAtTime(250, now + 0.05);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+          osc.start();
+          osc.stop(now + 0.05);
+        } else if (type === 'correct') {
+          // rising coin melody
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.08);
+            g.gain.setValueAtTime(0.1, now + idx * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.15);
+            o.start(now + idx * 0.08);
+            o.stop(now + idx * 0.08 + 0.15);
+          });
+        } else if (type === 'error') {
+          // warm dual boop
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start();
+          osc.stop(now + 0.25);
+        } else if (type === 'fanfare') {
+          const melody = [261.6, 329.6, 392.0, 523.2, 659.2, 783.9];
+          melody.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.12);
+            g.gain.setValueAtTime(0.08, now + idx * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.12 + 0.25);
+            o.start(now + idx * 0.12);
+            o.stop(now + idx * 0.12 + 0.25);
+          });
+        }
+      } catch(e) { console.warn("Audio Context init error", e); }
+    }
+
+    // TTS NARRATOR
+    function speakText(text) {
+      if (!state.voiceEnabled) return;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        // Friendly replacements
+        let clean = text
+          .replace(/-(\d+)/g, 'negative $1')
+          .replace(/\+(\d+)/g, 'positive $1')
+          .replace(/LEGO/gi, 'lego')
+          .replace(/Hasan/gi, 'Hassan')
+          .replace(/Omar/gi, 'Ohmar');
+
+        const utterance = new SpeechSynthesisUtterance(clean);
+        utterance.rate = 0.9;
+        utterance.pitch = 1.15;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // CONFETTI CANVAS IMPLEMENTATION
+    const confettiCanvas = document.getElementById('confetti');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiActive = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+
+    function triggerConfetti() {
+      resizeConfetti();
+      const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+      for (let i = 0; i < 100; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 100,
+          y: confettiCanvas.height / 2 + (Math.random() - 0.5) * 100,
+          size: Math.random() * 8 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedX: (Math.random() - 0.5) * 15,
+          speedY: -Math.random() * 15 - 5,
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 10
+        });
+      }
+      if (!confettiActive) {
+        confettiActive = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      if (!confettiActive) return;
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.speedX;
+        p.y += p.speedY;
+        p.speedY += 0.35; // gravity
+        p.rotation += p.rotationSpeed;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        confettiCtx.restore();
+
+        if (p.y > confettiCanvas.height) {
+          confettiParticles.splice(i, 1);
+        }
+      }
+
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiActive = false;
+      }
+    }
+
+    // UI BUTTON EVENT LISTENERS
+    document.getElementById('toggle-sfx').addEventListener('click', () => {
+      state.audioEnabled = !state.audioEnabled;
+      document.getElementById('toggle-sfx').textContent = state.audioEnabled ? '🔊' : '🔇';
+      playSound('click');
+    });
+
+    document.getElementById('toggle-narration').addEventListener('click', () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      document.getElementById('toggle-narration').textContent = state.voiceEnabled ? '🗣️' : '🔇';
+      playSound('click');
+      if (!state.voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      const inputName = document.getElementById('kid-name-input').value.trim();
+      if (inputName) state.playerName = inputName;
+      playSound('click');
+      goToLevelStory(0);
+    });
+
+    document.getElementById('btn-story-speak').addEventListener('click', () => {
+      playSound('click');
+      const lvl = levels[state.currentLevelIndex];
+      const dlg = lvl.dialogues[state.dialogueIndex];
+      speakText(dlg.character + " says: " + dlg.text);
+    });
+
+    document.getElementById('btn-story-prev').addEventListener('click', () => {
+      playSound('click');
+      if (state.dialogueIndex > 0) {
+        state.dialogueIndex--;
+        showDialogueStep();
+      } else if (state.currentLevelIndex > 0) {
+        // Go back to previous level playing
+        state.currentLevelIndex--;
+        state.currentTaskIndex = levels[state.currentLevelIndex].tasks.length - 1;
+        startPlayingLevel();
+      } else {
+        // Go back to welcome
+        switchScreen('welcome');
+      }
+    });
+
+    document.getElementById('btn-story-next').addEventListener('click', () => {
+      playSound('click');
+      const lvl = levels[state.currentLevelIndex];
+      if (state.dialogueIndex < lvl.dialogues.length - 1) {
+        state.dialogueIndex++;
+        showDialogueStep();
+      } else {
+        // Start playing task 0
+        state.currentTaskIndex = 0;
+        startPlayingLevel();
+      }
+    });
+
+    document.getElementById('btn-next-task').addEventListener('click', () => {
+      playSound('click');
+      const lvl = levels[state.currentLevelIndex];
+      if (state.currentTaskIndex < lvl.tasks.length - 1) {
+        state.currentTaskIndex++;
+        loadTask();
+      } else {
+        // Level Complete!
+        completeCurrentLevel();
+      }
+    });
+
+    document.getElementById('btn-continue-to-next').addEventListener('click', () => {
+      playSound('click');
+      if (state.currentLevelIndex < levels.length - 1) {
+        goToLevelStory(state.currentLevelIndex + 1);
+      } else {
+        // Victory certificate screen!
+        showVictoryScreen();
+      }
+    });
+
+    document.getElementById('btn-restart-adventure').addEventListener('click', () => {
+      playSound('click');
+      state.currentLevelIndex = 0;
+      state.currentTaskIndex = 0;
+      state.stars = 0;
+      state.trophies = [];
+      state.completedLevels = [];
+      document.getElementById('header-stars').textContent = "0";
+      goToLevelStory(0);
+    });
+
+    document.getElementById('btn-print-certificate').addEventListener('click', () => {
+      playSound('click');
+      window.print();
+    });
+
+    // SCREENS ROUTING
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + screenId).classList.add('active');
+      
+      const pContainer = document.getElementById('progress-container');
+      if (screenId === 'welcome' || screenId === 'victory') {
+        pContainer.style.display = 'none';
+      } else {
+        pContainer.style.display = 'block';
+      }
+      
+      // Cancel TTS on screen switch unless story screen takes over
+      if (screenId !== 'story' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function goToLevelStory(levelIndex) {
+      state.currentLevelIndex = levelIndex;
+      state.dialogueIndex = 0;
+      switchScreen('story');
+      showDialogueStep();
+    }
+
+    function showDialogueStep() {
+      const lvl = levels[state.currentLevelIndex];
+      const dlg = lvl.dialogues[state.dialogueIndex];
+      
+      document.getElementById('story-header').textContent = lvl.title;
+      document.getElementById('story-narrative').textContent = lvl.storyIntro;
+      document.getElementById('story-character-name').textContent = dlg.character;
+      document.getElementById('story-character-speech').textContent = dlg.text;
+      
+      // Update moods & spotlight
+      const portraitHasan = document.getElementById('portrait-hasan');
+      const portraitOmar = document.getElementById('portrait-omar');
+      
+      if (dlg.character === 'Hasan') {
+        portraitHasan.style.opacity = '1';
+        portraitHasan.className = 'animate-bob';
+        portraitOmar.style.opacity = '0.5';
+        portraitOmar.className = '';
+        document.getElementById('hasan-mood-badge').textContent = dlg.mood.toUpperCase();
+        document.getElementById('hasan-mouth').setAttribute('d', getMouthPath(dlg.mood));
+      } else if (dlg.character === 'Omar') {
+        portraitOmar.style.opacity = '1';
+        portraitOmar.className = 'animate-wiggle';
+        portraitHasan.style.opacity = '0.5';
+        portraitHasan.className = '';
+        document.getElementById('omar-mood-badge').textContent = dlg.mood.toUpperCase();
+        document.getElementById('omar-mouth').setAttribute('d', getMouthPath(dlg.mood));
+      } else {
+        // Narrator
+        portraitHasan.style.opacity = '0.7';
+        portraitOmar.style.opacity = '0.7';
+        portraitHasan.className = '';
+        portraitOmar.className = '';
+      }
+      
+      updateProgressBar();
+      speakText(dlg.character + " says: " + dlg.text);
+    }
+
+    function getMouthPath(mood) {
+      if (mood === 'sad') return 'M42 55 Q50 48 58 55'; // Frowny
+      if (mood === 'puzzled' || mood === 'thinking') return 'M44 52 L56 52'; // Straight line
+      return 'M42 50 Q50 58 58 50'; // Smiley smile
+    }
+
+    function startPlayingLevel() {
+      switchScreen('playing');
+      loadTask();
+    }
+
+    function loadTask() {
+      const lvl = levels[state.currentLevelIndex];
+      const task = lvl.tasks[state.currentTaskIndex];
+      
+      document.getElementById('level-badge').textContent = "LEVEL " + lvl.id + " - CHALLENGE " + (state.currentTaskIndex + 1);
+      document.getElementById('task-question').textContent = task.question;
+      
+      // Hide feedback and next button
+      document.getElementById('feedback-panel').style.display = 'none';
+      document.getElementById('btn-next-task').style.display = 'none';
+      
+      // Load Toy visual rack
+      const toyVisual = document.getElementById('toy-container-visual');
+      toyVisual.innerHTML = '';
+      const rackIcons = { cars: '🚗', marbles: '🔮', lego: '🧱', cards: '🃏' };
+      const rackIcon = rackIcons[task.toyCountType || 'cars'];
+      document.getElementById('toy-rack-icon').textContent = rackIcon;
+      document.getElementById('toy-rack-title').textContent = (task.toyCountType || 'cars').toUpperCase() + " COLLECTION";
+      
+      // Render toys
+      const initialNum = Math.abs(task.toyCountInitial || 0);
+      const isInitialOwed = (task.toyCountInitial || 0) < 0;
+      
+      // Draw initial toys
+      for (let i = 0; i < initialNum; i++) {
+        const item = document.createElement('span');
+        item.style.fontSize = '2rem';
+        item.style.filter = isInitialOwed ? 'grayscale(100%) opacity(40%)' : 'none';
+        item.textContent = rackIcon;
+        item.title = isInitialOwed ? "Owed item" : "Owned item";
+        toyVisual.appendChild(item);
+      }
+      
+      // Setup Number Line
+      buildNumberLine(task.numberLineStart || 0);
+      
+      // Setup options grid
+      const grid = document.getElementById('quiz-options-grid');
+      grid.innerHTML = '';
+      
+      task.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-blue cartoon-border cartoon-shadow-sm';
+        btn.style.padding = '0.9rem';
+        btn.style.fontSize = '1.1rem';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => handleOptionClick(opt, btn));
+        grid.appendChild(btn);
+      });
+      
+      updateProgressBar();
+      speakText(task.question);
+    }
+
+    // NUMBER LINE BUILDER
+    function buildNumberLine(startingPos) {
+      const line = document.getElementById('nl-line-element');
+      const ticksAnchor = document.getElementById('ticks-anchor');
+      ticksAnchor.innerHTML = '';
+      
+      state.animatedMarkerPosition = startingPos;
+      updateTruckUIPosition(startingPos);
+      
+      // Generate numbers from -6 to +6
+      for (let i = -6; i <= 6; i++) {
+        const pct = ((i + 6) / 12) * 100;
+        
+        const tick = document.createElement('div');
+        tick.className = 'nl-tick';
+        tick.style.left = pct + '%';
+        
+        const label = document.createElement('div');
+        label.className = 'nl-label';
+        label.style.left = pct + '%';
+        label.textContent = i > 0 ? '+' + i : i;
+        if (i === 0) {
+          label.style.color = '#dc2626';
+          tick.style.height = '18px';
+          tick.style.background = '#dc2626';
+        }
+        
+        ticksAnchor.appendChild(tick);
+        ticksAnchor.appendChild(label);
+      }
+    }
+
+    function updateTruckUIPosition(val) {
+      const pct = ((val + 6) / 12) * 100;
+      const truck = document.getElementById('nl-truck');
+      truck.style.left = pct + '%';
+      document.getElementById('marker-val-tag').textContent = val > 0 ? '+' + val : val;
+    }
+
+    // ANIMATE MOVEMENT ON NUMBER LINE STEP BY STEP
+    async function animateSteps(start, pathSteps) {
+      if (state.isAnimating) return;
+      state.isAnimating = true;
+      
+      let currentVal = start;
+      updateTruckUIPosition(currentVal);
+      
+      // Go through each movement step
+      for (let s = 0; s < pathSteps.length; s++) {
+        const delta = pathSteps[s];
+        const targetVal = currentVal + delta;
+        const stepsToTake = Math.abs(delta);
+        const direction = delta > 0 ? 1 : -1;
+        
+        // Step unit-by-unit
+        for (let step = 0; step < stepsToTake; step++) {
+          currentVal += direction;
+          
+          // boundary check
+          if (currentVal < -6) currentVal = -6;
+          if (currentVal > 6) currentVal = 6;
+          
+          updateTruckUIPosition(currentVal);
+          playSound('tick');
+          
+          // brief wait for kid to see step animation
+          await new Promise(resolve => setTimeout(resolve, 450));
+        }
+      }
+      
+      state.isAnimating = false;
+    }
+
+    // CHECK MCQ ANSWERS
+    function handleOptionClick(opt, btnElement) {
+      if (state.isAnimating) return; // wait till animations clear
+      
+      const lvl = levels[state.currentLevelIndex];
+      const task = lvl.tasks[state.currentTaskIndex];
+      
+      if (opt === task.correctAnswer) {
+        // Correct!
+        playSound('correct');
+        triggerConfetti();
+        
+        // Highlight button green
+        btnElement.className = 'btn btn-green cartoon-border cartoon-shadow-sm';
+        disableAllOptions();
+        
+        // Animate the truck on the number line to prove the answer
+        animateSteps(task.numberLineStart || 0, task.numberLineSteps || [0]).then(() => {
+          // Show positive encouraging explanation
+          document.getElementById('feedback-panel').style.display = 'block';
+          document.getElementById('feedback-title').textContent = "Incredible Job! 🎉";
+          document.getElementById('feedback-title').style.color = '#047857';
+          document.getElementById('feedback-panel').style.borderColor = '#10b981';
+          document.getElementById('feedback-panel').style.background = '#ecfdf5';
+          document.getElementById('feedback-text').textContent = task.explanation;
+          
+          // Give stars
+          state.stars += 2;
+          document.getElementById('header-stars').textContent = state.stars;
+          
+          // Render visual reward details
+          renderVisualRewardAfterCorrect(task);
+          
+          speakText("Incredible! " + task.explanation);
+          document.getElementById('btn-next-task').style.display = 'inline-flex';
+        });
+        
+      } else {
+        // Friendly guidance (never "Wrong!")
+        playSound('error');
+        btnElement.className = 'btn btn-rose cartoon-border cartoon-shadow-sm';
+        btnElement.style.opacity = '0.5';
+        btnElement.disabled = true;
+        
+        document.getElementById('feedback-panel').style.display = 'block';
+        document.getElementById('feedback-title').textContent = "Let's try together! 🤗";
+        document.getElementById('feedback-title').style.color = '#b45309';
+        document.getElementById('feedback-panel').style.borderColor = '#f59e0b';
+        document.getElementById('feedback-panel').style.background = '#fffbeb';
+        document.getElementById('feedback-text').textContent = "Let's look at the friendly number line! We start at " + task.numberLineStart + " and move " + Math.abs(task.numberLineSteps[0]) + " steps to the " + (task.numberLineSteps[0] > 0 ? "RIGHT (plus)" : "LEFT (minus)") + ". Try clicking another option!";
+        
+        speakText("Let's try together! Let's check the number line.");
+      }
+    }
+
+    function renderVisualRewardAfterCorrect(task) {
+      const toyVisual = document.getElementById('toy-container-visual');
+      toyVisual.innerHTML = '';
+      const rackIcons = { cars: '🚗', marbles: '🔮', lego: '🧱', cards: '🃏' };
+      const rackIcon = rackIcons[task.toyCountType || 'cars'];
+      
+      const finalCount = task.numberLineTarget;
+      const isOwed = finalCount < 0;
+      
+      for (let i = 0; i < Math.abs(finalCount); i++) {
+        const item = document.createElement('span');
+        item.style.fontSize = '2.5rem';
+        item.className = 'animate-bob';
+        item.style.filter = isOwed ? 'grayscale(100%) opacity(45%)' : 'none';
+        item.textContent = rackIcon;
+        toyVisual.appendChild(item);
+      }
+      
+      if (finalCount === 0) {
+        const cleanZero = document.createElement('span');
+        cleanZero.style.fontSize = '1.3rem';
+        cleanZero.className = 'cartoon-border-sm';
+        cleanZero.style.background = '#fee2e2';
+        cleanZero.style.padding = '0.4rem 0.8rem';
+        cleanZero.style.borderRadius = '9999px';
+        cleanZero.style.fontWeight = 'bold';
+        cleanZero.textContent = "⚖️ Balanced! 0 toys owed!";
+        toyVisual.appendChild(cleanZero);
+      }
+    }
+
+    function disableAllOptions() {
+      const buttons = document.getElementById('quiz-options-grid').getElementsByTagName('button');
+      for (let i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true;
+        if (!buttons[i].className.includes('btn-green')) {
+          buttons[i].style.opacity = '0.4';
+        }
+      }
+    }
+
+    function completeCurrentLevel() {
+      const lvl = levels[state.currentLevelIndex];
+      playSound('fanfare');
+      
+      // Unlock trophy
+      if (!state.trophies.includes(lvl.trophyName)) {
+        state.trophies.push(lvl.trophyName);
+      }
+      if (!state.completedLevels.includes(state.currentLevelIndex)) {
+        state.completedLevels.push(state.currentLevelIndex);
+      }
+      
+      switchScreen('level-complete');
+      document.getElementById('unlocked-trophy-icon').textContent = lvl.trophyIcon;
+      document.getElementById('unlocked-trophy-name').textContent = lvl.trophyName;
+      document.getElementById('unlocked-trophy-desc').textContent = lvl.trophyDescription;
+      
+      const certText = "Fantastic! You cleared " + lvl.title + " and unlocked the " + lvl.trophyName + " Trophy!";
+      speakText(certText);
+    }
+
+    function showVictoryScreen() {
+      switchScreen('victory');
+      triggerConfetti();
+      playSound('fanfare');
+      
+      document.getElementById('cert-child-name').textContent = state.playerName;
+      document.getElementById('cert-stars').textContent = state.stars;
+      document.getElementById('cert-trophies').textContent = state.trophies.length;
+      
+      speakText("Congratulations " + state.playerName + "! You are now a certified Negative Number Explorer!");
+    }
+
+    // UPDATE PROGRESS BAR UTILITY
+    function updateProgressBar() {
+      // 6 levels, plus dialogue stages. Let's do a clean estimation
+      const totalSteps = levels.length;
+      const currentStep = state.currentLevelIndex + (state.gameState === 'playing' ? 0.5 : 0);
+      const pct = (currentStep / totalSteps) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    // INITIAL SETUP
+    resizeConfetti();
+  </script>
+</body>
+</html>
